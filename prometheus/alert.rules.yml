@@ -1,0 +1,29 @@
+groups:
+  - name: kafka_alerts
+    rules:
+      - alert: DeadLetterQueueReceived
+        expr: increase(kafka_topic_partition_current_offset{topic="dead_letter"}[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Messages received in Dead Letter Queue"
+          description: "There are new messages in the dead_letter topic in the last 1 minute."
+
+      - alert: KafkaConsumerLagHigh
+        expr: kafka_consumer_group_lag > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Kafka Consumer Lag"
+          description: "Kafka consumer group lag is above 500 for more than 2 minutes."
+
+      - alert: WebhookReceiverSilent
+        expr: increase(kafka_topic_partition_current_offset{topic="raw_events"}[5m]) == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Webhook Receiver is silent"
+          description: "No new events received in the raw_events topic for 10 minutes."
